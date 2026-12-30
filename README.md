@@ -19,12 +19,20 @@ Repos without their own pull-request templates inherit this one. Pick it explici
 https://github.com/mazze93/<repo>/compare/<base>...<head>?quick_pull=1&template=artifact.md
 ```
 
-**gh**
+**GitHub CLI**
+
+Run this from the repository containing your branch. Fill in the template in your editor, save it, and close the editor to create the draft.
 
 ```bash
-gh pr create --draft \
-  --title "docs: …" \
-  --body-file "$(gh api repos/mazze93/.github/contents/.github/PULL_REQUEST_TEMPLATE/artifact.md --jq '.content' | base64 -d)"
+(
+  body=$(mktemp) || exit 1
+  trap 'rm -f "$body"' EXIT
+  gh api -H 'Accept: application/vnd.github.raw+json' \
+    repos/mazze93/.github/contents/.github/PULL_REQUEST_TEMPLATE/artifact.md > "$body" &&
+    test -s "$body" &&
+    "${EDITOR:-vi}" "$body" &&
+    gh pr create --draft --title "docs: describe the artifact" --body-file "$body"
+)
 ```
 
 Or paste from the template file after cloning this repo (`meta/dot-github`).
